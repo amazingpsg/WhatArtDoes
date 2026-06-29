@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>당신이 오늘 아침 고른 셔츠는, 사실 생존 전략이었다</title>
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-surface: rgba(24, 24, 27, 0.6);
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent-1: #3b82f6; /* Blue */
+            --accent-2: #8b5cf6; /* Purple */
+            --accent-3: #ec4899; /* Pink */
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.7;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+        
+        body.modal-open {
+            overflow: hidden; /* 모달 열릴 때 뒤쪽 스크롤 방지 */
+        }
+
+        /* Scroll Progress */
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.1s ease;
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            word-break: keep-all;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .hero p.subtitle {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: fadeUp 1s 1s cubic-bezier(0.16, 1, 0.3, 1) forwards, bounce 2s infinite 2s;
+        }
+
+        .scroll-indicator::after {
+            content: '↓';
+            font-size: 2rem;
+            color: var(--text-muted);
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-15px) translateX(-50%); }
+            60% { transform: translateY(-7px) translateX(-50%); }
+        }
+
+        /* Content Sections */
+        section {
+            padding: 100px 0;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        .section-header {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 40px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            border-radius: 2px;
+            transition: width 0.4s ease;
+        }
+
+        section:hover .section-header::after {
+            width: 100%;
+        }
+
+        p {
+            font-size: 1.15rem;
+            margin-bottom: 24px;
+            color: #d4d4d8;
+            font-weight: 300;
+            word-break: keep-all;
+        }
+
+        strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--accent-1);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        /* Grid for Extrapolation */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .grid-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* 모바일에서는 호버 이펙트 대신 액티브 이펙트 위주로 처리 */
+        @media (hover: hover) {
+            .grid-item:hover {
+                background: rgba(255, 255, 255, 0.08);
+                transform: scale(1.05);
+                border-color: var(--accent-2);
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+            }
+        }
+        
+        .grid-item:active {
+            transform: scale(0.98);
+        }
+        
+        .grid-item h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .grid-item p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Modal / Universe Pop-up */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-base);
+            border: 1px solid var(--accent-2);
+            border-radius: 24px;
+            padding: 50px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            transform: scale(0.8) translateY(30px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 50px rgba(139, 92, 246, 0.2);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-close:hover, .modal-close:active {
+            background: var(--accent-3);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 10px;
+        }
+
+        .modal-desc {
+            font-size: 1.1rem;
+            color: #d4d4d8;
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+
+        /* Blockquote */
+        blockquote {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            margin: 60px 0;
+            padding: 40px;
+            background: linear-gradient(to right, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+            border-radius: 20px;
+            position: relative;
+        }
+
+        blockquote span {
+            display: block;
+            font-size: 1.1rem;
+            color: var(--accent-3);
+            margin-top: 15px;
+            font-weight: 400;
+        }
+
+        /* Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================================
+           Mobile Responsiveness 최적화 
+           ================================== */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; margin-bottom: 15px; }
+            .hero p.subtitle { font-size: 1.2rem; }
+            section { padding: 70px 0; }
+            .section-header { font-size: 1.8rem; margin-bottom: 30px; }
+            p { font-size: 1.05rem; }
+            
+            .glass-card { 
+                padding: 30px 20px; 
+                margin: 30px 0; 
+                border-radius: 16px; 
+            }
+            .card-title { font-size: 1.3rem; }
+
+            /* 그리드를 1열로 변경하여 터치 영역 확보 */
+            .grid-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .grid-item {
+                padding: 20px;
+                border-radius: 16px;
+            }
+
+            blockquote { 
+                font-size: 1.3rem; 
+                padding: 30px 20px; 
+                margin: 40px 0;
+            }
+
+            .modal-content { 
+                padding: 40px 20px 30px; /* 닫기 버튼 공간 확보를 위해 위쪽 여백 추가 */
+            }
+            .modal-title { font-size: 1.6rem; }
+            .modal-desc { font-size: 1rem; }
+            
+            .reveal {
+                transform: translateY(20px); /* 모바일에서는 애니메이션 움직임 축소 */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="universeModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h3 class="modal-title" id="modalTitle">Universe</h3>
+            <p class="modal-desc" id="modalDesc">Description goes here.</p>
+        </div>
+    </div>
+
+    <div id="progress"></div>
+
+    <div class="hero">
+        <div class="container">
+            <h1>당신이 오늘 아침 고른 셔츠는,<br>사실 생존 전략이었다</h1>
+            <p class="subtitle">브라이언 이노가 밝힌 예술의 진짜 목적</p>
+        </div>
+        <div class="scroll-indicator"></div>
+    </div>
+
+    <div class="container">
+        <!-- 1. 예술은 갤러리 밖에 있다 -->
+        <section class="reveal">
+            <h2 class="section-header">예술은 갤러리 밖에 있다</h2>
+            <p>오늘 아침 옷장 앞에서 몇 초쯤 망설였나요? 검은 셔츠를 꺼냈다가 다시 넣고, 흰 셔츠를 꺼냈다가 또 고민하고. 누군가는 "그게 뭐가 중요해?"라고 할지 모릅니다. 하지만 전설적인 아티스트 브라이언 이노(Brian Eno)는 그 3분의 망설임이 <strong>인류의 거대한 생존 본능</strong>과 맞닿아 있다고 말합니다.</p>
+            <p>이노가 말하는 예술의 범주는 유화나 오페라를 넘어섭니다. 칵테일, 강남스타일, 문신, 눈가에 바른 마스카라, 침대 정리 방식까지 모두 예술입니다. 우리는 어떤 물건을 고를 때 기능만 따지지 않습니다. 손에 쥐었을 때 기분이 좋은 컵, 왠지 끌리는 책상. 그 '기분 좋은 순간'이 바로 예술적 몰입입니다.</p>
+            
+            <blockquote class="reveal">
+                "우리는 항상 예술을 하고 있다.<br>단지 그렇게 부르지 않을 뿐이다."
+                <span>- Brian Eno</span>
+            </blockquote>
+        </section>
+
+        <!-- 2. 드라이버 손잡이 -->
+        <section class="reveal">
+            <h2 class="section-header">기능이 소멸한 자리, 자유가 피어나다</h2>
+            <div class="glass-card">
+                <h3 class="card-title">드라이버의 역설</h3>
+                <p>드라이버의 '날(Blade)'은 나사를 돌려야 한다는 명확한 기능에 종속됩니다. 유리로 만들 수 없죠. 하지만 <strong>'손잡이(Handle)'</strong>는 다릅니다. 어떤 색이나 무늬를 넣어도 기능에 지장이 없습니다. 기능적 제약이 풀린 순간, 무한한 선택의 자유가 열립니다.</p>
+                <p>이 논리의 끝에는 '구멍 뚫린 컵'이 있습니다. 물을 담을 수 없는 컵은 역설적으로 완벽한 표현의 자유를 얻습니다. 효율성의 세계는 단 하나의 정답을 요구하지만, 예술은 언제나 다른 길이 있음을 증명합니다.</p>
+                <p style="text-align: center; margin-top: 30px; font-size: 1.3rem; color: var(--accent-1); font-weight: 700;">"Art can always be otherwise<br>(예술은 언제나 다르게 존재할 수 있다)."</p>
+            </div>
+        </section>
+
+        <!-- 3. 감정은 논리보다 빠르다 -->
+        <section class="reveal">
+            <h2 class="section-header">감정, 가장 빠른 생존 안테나</h2>
+            <p>서구 기술 사회는 "측정할 수 없는 것은 무가치하다"며 감정을 깎아내렸습니다. 하지만 뇌과학은 이를 부정합니다. 감정은 정보가 부족한 극한의 불확실성 속에서도 작동하는 <strong>가장 빠르고 근본적인 인지 시스템</strong>입니다.</p>
+            <p>직업 선택, 결혼, 거대한 투자 같은 결정적 순간에 모든 데이터를 수집할 수는 없습니다. 그때 우리를 이끄는 것은 '직관'과 '예감'입니다. 예술의 역할은 바로 이 감정이라는 생존 안테나를 정교하게 갈고닦는 것입니다.</p>
+        </section>
+
+        <!-- 4. 비행 시뮬레이터 -->
+        <section class="reveal">
+            <h2 class="section-header">효과적이기에 안전한 '비행 시뮬레이터'</h2>
+            <div class="glass-card" style="border-color: rgba(236, 72, 153, 0.3);">
+                <h3 class="card-title" style="color: var(--accent-3);">감정의 연습장</h3>
+                <p>이노는 예술을 <strong>비행 시뮬레이터</strong>에 비유합니다. 조종사는 추락의 공포를 겪지만 실제로는 지면을 떠나지 않습니다. 우리가 비극적인 영화를 보며 눈물을 흘리면서도 파멸하지 않는 것과 같습니다.</p>
+                <p>예술이 위대한 이유는 '탈출 가능성(Escapability)' 덕분입니다. 언제든 책을 덮을 수 있다는 <strong>절대적 안전함</strong>이 보장되기에, 우리는 평소라면 피했을 극한의 공포와 슬픔에 기꺼이 뛰어듭니다. 그렇게 쌓인 감정의 레퍼토리는 현실의 위기 앞에서 우리를 지켜주는 단단한 근육이 됩니다.</p>
+            </div>
+        </section>
+
+        <!-- 5. 세계 구축 -->
+        <section class="reveal">
+            <h2 class="section-header">당신이 오늘 접속한 평행 우주</h2>
+            <p>우리는 파편적인 단서만으로도 거대한 세계를 상상해냅니다(외삽, Extrapolation). 취향이라는 이름 아래, 우리는 매일 다른 우주를 탐험하고 있습니다. 아래 유물들을 직접 <strong>터치하여</strong> 각 우주의 메시지를 확인해 보세요.</p>
+            
+            <div class="grid-container">
+                <div class="grid-item" onclick="openModal('Bauhaus Universe', '기능이 곧 미학이 되는 차가운 기하학의 우주입니다.<br><br>군더더기 장식은 모두 배제되고 오직 목적과 형태만이 완벽한 균형을 이루며 살아남은 세계로 당신을 안내합니다.')">
+                    <h4>Bauhaus</h4>
+                    <p>기능주의와 기하학적 질서</p>
+                </div>
+                <div class="grid-item" onclick="openModal('1984 Universe', '빅브라더의 시선이 닿지 않는 곳이 없는 서늘한 통제의 우주입니다.<br><br>개인의 자유가 완벽히 지워진 자리에 남은 거대하고 차가운 질서를 숨죽여 체험해보십시오.')">
+                    <h4>1984</h4>
+                    <p>통제와 감시의 디스토피아</p>
+                </div>
+                <div class="grid-item" onclick="openModal('AC/DC Universe', '거칠고 원초적인 반항의 에너지가 폭발하는 우주입니다.<br><br>일상 속에서 억눌렸던 본능이 전기 기타의 굉음과 함께 단번에 해방되는 카타르시스를 선사합니다.')">
+                    <h4>AC/DC</h4>
+                    <p>반항적 정서가 폭발하는 에너지</p>
+                </div>
+                <div class="grid-item" onclick="openModal('Pokémon Universe', '수집과 진화, 그리고 성장의 로직이 지배하는 생태적 우주입니다.<br><br>주머니 속의 작은 몬스터들과 함께 당신의 한정된 세계를 무한히 상상하고 확장하게 만듭니다.')">
+                    <h4>Pokémon</h4>
+                    <p>수집과 성장의 생태적 상상력</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 결론 -->
+        <section class="reveal">
+            <h2 class="section-header">예술은 디저트가 아니라 식사다</h2>
+            <p>예술은 삶의 여유가 생겼을 때 즐기는 사치가 아닙니다. 예측할 수 없는 미래를 헤쳐나가기 위해 감정을 단련하고 세계를 상상하는, <strong>생존에 필수적인 활동</strong>입니다.</p>
+            <p>오늘 아침 거울 앞에서 셔츠를 고르던 그 3분. 그것은 사실 당신이 어떤 세계를 원하는지 탐색하고, 다가올 미래를 예행연습하는 치열하고도 아름다운 생존 전략이었습니다.</p>
+        </section>
+    </div>
+
+    <script>
+        // Progress Bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            if (scrolled < 0) scrolled = 0;
+            if (scrolled > 100) scrolled = 100;
+            document.getElementById("progress").style.width = scrolled + "%";
+        }, { passive: true });
+
+        // Scroll Reveal Animation (Intersection Observer for better mobile perf)
+        const reveals = document.querySelectorAll(".reveal");
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+        
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // 한번 나타나면 관찰 해제
+                }
+            });
+        }, observerOptions);
+
+        reveals.forEach(reveal => {
+            observer.observe(reveal);
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('universeModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+
+        function openModal(title, desc) {
+            modalTitle.innerHTML = title;
+            modalDesc.innerHTML = desc;
+            modal.classList.add('active');
+            document.body.classList.add('modal-open'); // 모바일 뒤로 스크롤 방지
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        // Close modal when clicking outside of it
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>
